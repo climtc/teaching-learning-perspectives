@@ -116,8 +116,9 @@ function draw(){
   g.strokeStyle=C.grid;for(let lon=-180;lon<=180;lon+=60){let x=9+(lon+180)/360*plotW;g.beginPath();g.moveTo(x,10);g.lineTo(x,10+plotH);g.stroke();}for(let phi=-75;phi<=75;phi+=15){let y=10+plotH/2-mapYdeg(phi)*plotH/(2*maxY);g.beginPath();g.moveTo(9,y);g.lineTo(I.w-9,y);g.stroke();}
   function mapYdeg(p){return M.mapY(p*Math.PI/180,projection);}
   centers.forEach((lat,index)=>{const p=M.patch(lat),lon=-.1+(index%3)*.7,x=9+(lon+Math.PI-p.width/2)/(2*Math.PI)*plotW,y=10+plotH/2-M.mapY(p.north,projection)*plotH/(2*maxY),ww=p.width/(2*Math.PI)*plotW,hh=(M.mapY(p.north,projection)-M.mapY(p.south,projection))*plotH/(2*maxY);g.fillStyle=index===centers.length-1?C.orange:C.blue;g.fillRect(x,y,ww,hh);});g.fillStyle=C.ink;g.fillText(projection==='mercator'?'메르카토르 평면':'원통 등적 평면',8,I.h-5);
-  const p=M.patch(lat),ratio=p.mercatorArea/p.sphericalArea;
-  $('readout').textContent=`중심 위도 ${lat}° · 구면 면적 ${p.sphericalArea.toFixed(4)} · 메르카토르 유한 영역 면적비 ${ratio.toFixed(2)}배 · 국소 면적배율 sec²φ=${p.localFactor.toFixed(2)}. 단위 구면·설명용 영역입니다.`;
+  const p=M.patch(lat),equal=projection==='equalarea',ratio=(equal?p.equalArea:p.mercatorArea)/p.sphericalArea;
+  const metric=equal?'원통 등적 · 유한 영역 면적비 '+ratio.toFixed(2)+'배 · 국소 면적배율 1.00':'메르카토르 · 유한 영역 면적비 '+ratio.toFixed(2)+'배 · 국소 면적배율 sec²φ='+p.localFactor.toFixed(2);
+  $('readout').textContent='중심 위도 '+lat+'° · 구면 면적 '+p.sphericalArea.toFixed(4)+' · '+metric+'. 단위 구면·설명용 영역입니다.';
  }
  const legend=kind==='singularity-frontiers'?($('mode').value==='surface'?'초록: 현재 t까지 통과 · 파랑: 이후 · 높이: t*':'파랑: AI · 초록: 인간 기준 · 주황: 비교 위치'):kind==='moving-observer'?'파랑: 대상 · 초록: 관찰자 · 주황: 고정 표식':kind==='simpson-layers'?'파랑: 방법 A · 주황: 방법 B · n: 표본 수':'구면의 색 영역: 같은 실제 면적';
  ctx.fillStyle=C.muted;ctx.font='11px system-ui';ctx.fillText(legend,8,15);

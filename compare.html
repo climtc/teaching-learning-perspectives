@@ -1,0 +1,37 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>두 조건 나란히 · 차원증감법</title>
+<style>
+:root{color-scheme:light dark;--ink:#142f37;--sub:#455f68;--rule:#bfced1;--hi:#00695f;--accent:#a24817;--paper:#f3f6f5;--bg:white;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--ink:#e9f3f4;--sub:#b8c7cd;--rule:#425960;--hi:#87e2cd;--accent:#ffb88b;--paper:#142126;--bg:#0c171a}}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0 auto;max-width:2100px;color:var(--ink);background:var(--paper);padding:0 clamp(12px,1.7vw,40px) 12px;word-break:keep-all}button,select,a{color:inherit;font:inherit;cursor:pointer}button,select{min-height:36px;background:var(--bg);border:1px solid var(--rule);border-radius:7px;padding:4px 12px}button:hover,a:hover{color:var(--hi);text-decoration:underline}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header,nav,.tabs,.bar,section>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px}header{justify-content:space-between;padding:12px 0 10px;border-bottom:1px solid var(--rule);font-size:14px}header strong{color:var(--hi);font-size:16px}nav{gap:15px}a{color:var(--sub);text-underline-offset:4px}
+.tabs{padding-top:14px;font-size:14px;gap:6px}button[aria-pressed=true]{background:var(--hi);color:var(--bg);border-color:transparent;font-weight:700}.bar{justify-content:space-between;margin:12px 0 4px}.bar button{font-size:14px}h1{font-size:clamp(21px,2vw,32px);letter-spacing:-.035em;line-height:1.3;margin:0}p{font-size:15px;margin:0 0 13px;color:var(--sub)}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}section{border:1px solid var(--rule);border-radius:10px;background:var(--bg);overflow:hidden}section>div{padding:7px 12px;background:var(--bg);border-bottom:1px solid var(--rule);font-size:14px}section b{color:var(--hi)}section+section b{color:var(--accent)}section a{margin-left:auto}select{font-size:15px;max-width:100%}iframe{display:block;width:100%;height:max(535px,calc(100dvh - 289px));border:none}footer{font-size:13px;color:var(--sub);margin:9px 0}
+@media(max-width:900px){main{grid-template-columns:1fr}iframe{height:clamp(520px,72dvh,780px)}.tabs button{padding:5px 9px}nav{gap:10px}header{font-size:13px}.bar{margin-bottom:10px}}
+</style></head><body>
+<header><strong>차원증감법　/　두 조건 나란히</strong><nav aria-label="모든 사례"><a href="geometry-lab.html#compare">차원편</a><a href="trans-signs-lab.html#compare">수학과 물리학</a><a href="viewpoint-lab.html#compare">시선의 주인</a></nav></header>
+<div class="tabs" role="group" aria-label="비교할 대상"></div>
+<div class="bar"><h1 aria-live="polite"></h1><button id="restart">두 화면 처음으로</button></div><p></p>
+<main><section><div><b>조건 A</b><select aria-label="조건 A의 시작 장면"></select><a target="_blank" rel="noopener">따로 열기 ↗</a></div><article></article></section>
+<section><div><b>조건 B</b><select aria-label="조건 B의 시작 장면"></select><a target="_blank" rel="noopener">따로 열기 ↗</a></div><article></article></section></main>
+<footer>각 화면에서 따로 회전·확대·재생할 수 있습니다. ‘따로 열기’를 누르면 선택한 시작 장면이 열립니다.</footer>
+<script>
+'use strict';
+const cases=[{"id":"mercator-area","title":"지도의 면적","question":"위도 70°의 같은 땅은 지도에서 얼마나 커질까?","hint":"두 지도에서 같은 영역을 찾고 면적비를 비교하세요. 한 점에서의 국소 배율과 영역 전체의 면적비도 구분해 보세요.","scenes":[{"label":"각도 보존","url":"models/mercator-area.html#scene=1.angle"},{"label":"면적 보존","url":"models/mercator-area.html#scene=1.area"}]},{"id":"flatland-slices","title":"구의 단면","question":"같은 원을 보았다면 구의 중심은 어디에 있을까?","hint":"구의 중심을 평면 양쪽에 놓았습니다. 두 원의 반지름을 읽고 한쪽에서만 전체 구를 가려 보세요.","scenes":[{"label":"아래 −0.6R","url":"models/flatland-slices.html#scene=1.below"},{"label":"위 +0.6R","url":"models/flatland-slices.html#scene=1.above"},{"label":"접점 1R","url":"models/flatland-slices.html#scene=1.touch"}]},{"id":"tomographic-projections","title":"단층촬영","question":"어느 방향에서 두 물체의 차이가 드러날까?","hint":"각 화면의 A와 B는 내부 배치가 다릅니다. 0°와 90°에서 투영 차이가 어떻게 변하는지 살펴보세요.","scenes":[{"label":"같은 투영 0°","url":"models/tomographic-projections.html#scene=1.same"},{"label":"다른 투영 90°","url":"models/tomographic-projections.html#scene=1.different"}]},{"id":"conic-sections","title":"원뿔곡선","question":"기울기를 얼마까지 바꾸면 닫힌 곡선이 열릴까?","hint":"높이를 1로 고정했습니다. 두 절단면의 기울기를 비교한 다음 포물선을 쌍곡선으로 바꾸어 보세요.","scenes":[{"label":"타원","url":"models/conic-sections.html#scene=1.ellipse"},{"label":"포물선","url":"models/conic-sections.html#scene=1.parabola"},{"label":"쌍곡선","url":"models/conic-sections.html#scene=1.hyperbola"}]},{"id":"strata-sections","title":"지층","question":"수평으로 보이는 단면에서 땅의 기울기를 알 수 있을까?","hint":"두 지층의 진경사는 20°로 같습니다. 자르는 방향을 바꾸며 단면에 나타나는 기울기를 비교하세요.","scenes":[{"label":"경사 방향","url":"models/strata-sections.html#scene=1.along"},{"label":"직각 방향","url":"models/strata-sections.html#scene=1.across"}]},{"id":"stereographic-projection","title":"구면 투영","question":"적도에서 같은 거리인 두 점을 평면에 옮기면?","hint":"남위와 북위 60°에서 평면 원점까지의 거리를 읽으세요. 북극으로 다가갈 때 어떤 일이 일어나는지 살펴보세요.","scenes":[{"label":"위도 −60°","url":"models/stereographic-projection.html#scene=1.south"},{"label":"위도 60°","url":"models/stereographic-projection.html#scene=1.north"}]}], sections=[...document.querySelectorAll('section')],menu=document.querySelector('.tabs');
+let current;
+function load(i){
+ const box=sections[i],s=current.scenes[box.querySelector('select').selectedIndex];
+ box.querySelector('a').href=s.url;
+ const f=document.createElement('iframe');f.title=current.title+' · 조건 '+(i?'B':'A')+' · '+s.label;f.src=s.url;f.referrerPolicy='no-referrer';
+ box.querySelector('article').replaceChildren(f);
+}
+function show(){
+ if (!cases.length){document.querySelector('h1').textContent='위의 목록에서 다른 사례를 선택하세요.';document.querySelector('main').hidden=true;document.querySelector('#restart').hidden=true;return;}
+ current=cases.find(c=>'#'+c.id===location.hash)||cases[0];
+ Array.from(menu.children).forEach((btn,j)=>btn.setAttribute('aria-pressed',String(cases[j]===current)));
+ document.querySelector('h1').textContent=current.question;document.querySelector('p').textContent=current.hint;
+ sections.forEach((box,i)=>{const select=box.querySelector('select');select.replaceChildren(...current.scenes.map(s=>new Option(s.label)));select.selectedIndex=i;select.onchange=()=>load(i);load(i)});
+}
+cases.forEach(c=>{let btn=document.createElement('button');btn.textContent=c.title;btn.onclick=()=>{if(current!==c)location.hash=c.id};menu.append(btn)});
+window.addEventListener('hashchange',show);document.querySelector('#restart').onclick=show;show();
+</script></body></html>

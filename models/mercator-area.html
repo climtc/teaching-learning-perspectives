@@ -167,8 +167,9 @@ function draw(){
   g.strokeStyle=C.grid;for(let lon=-180;lon&lt;=180;lon+=60){let x=9+(lon+180)/360*plotW;g.beginPath();g.moveTo(x,10);g.lineTo(x,10+plotH);g.stroke();}for(let phi=-75;phi&lt;=75;phi+=15){let y=10+plotH/2-mapYdeg(phi)*plotH/(2*maxY);g.beginPath();g.moveTo(9,y);g.lineTo(I.w-9,y);g.stroke();}
   function mapYdeg(p){return M.mapY(p*Math.PI/180,projection);}
   centers.forEach((lat,index)=&gt;{const p=M.patch(lat),lon=-.1+(index%3)*.7,x=9+(lon+Math.PI-p.width/2)/(2*Math.PI)*plotW,y=10+plotH/2-M.mapY(p.north,projection)*plotH/(2*maxY),ww=p.width/(2*Math.PI)*plotW,hh=(M.mapY(p.north,projection)-M.mapY(p.south,projection))*plotH/(2*maxY);g.fillStyle=index===centers.length-1?C.orange:C.blue;g.fillRect(x,y,ww,hh);});g.fillStyle=C.ink;g.fillText(projection===&#x27;mercator&#x27;?&#x27;메르카토르 평면&#x27;:&#x27;원통 등적 평면&#x27;,8,I.h-5);
-  const p=M.patch(lat),ratio=p.mercatorArea/p.sphericalArea;
-  $(&#x27;readout&#x27;).textContent=`중심 위도 ${lat}° · 구면 면적 ${p.sphericalArea.toFixed(4)} · 메르카토르 유한 영역 면적비 ${ratio.toFixed(2)}배 · 국소 면적배율 sec²φ=${p.localFactor.toFixed(2)}. 단위 구면·설명용 영역입니다.`;
+  const p=M.patch(lat),equal=projection===&#x27;equalarea&#x27;,ratio=(equal?p.equalArea:p.mercatorArea)/p.sphericalArea;
+  const metric=equal?&#x27;원통 등적 · 유한 영역 면적비 &#x27;+ratio.toFixed(2)+&#x27;배 · 국소 면적배율 1.00&#x27;:&#x27;메르카토르 · 유한 영역 면적비 &#x27;+ratio.toFixed(2)+&#x27;배 · 국소 면적배율 sec²φ=&#x27;+p.localFactor.toFixed(2);
+  $(&#x27;readout&#x27;).textContent=&#x27;중심 위도 &#x27;+lat+&#x27;° · 구면 면적 &#x27;+p.sphericalArea.toFixed(4)+&#x27; · &#x27;+metric+&#x27;. 단위 구면·설명용 영역입니다.&#x27;;
  }
  const legend=kind===&#x27;singularity-frontiers&#x27;?($(&#x27;mode&#x27;).value===&#x27;surface&#x27;?&#x27;초록: 현재 t까지 통과 · 파랑: 이후 · 높이: t*&#x27;:&#x27;파랑: AI · 초록: 인간 기준 · 주황: 비교 위치&#x27;):kind===&#x27;moving-observer&#x27;?&#x27;파랑: 대상 · 초록: 관찰자 · 주황: 고정 표식&#x27;:kind===&#x27;simpson-layers&#x27;?&#x27;파랑: 방법 A · 주황: 방법 B · n: 표본 수&#x27;:&#x27;구면의 색 영역: 같은 실제 면적&#x27;;
  ctx.fillStyle=C.muted;ctx.font=&#x27;11px system-ui&#x27;;ctx.fillText(legend,8,15);
@@ -264,5 +265,26 @@ new ResizeObserver(schedule).observe(canvas);matchMedia(&#x27;(prefers-color-sch
   window.addEventListener(&#x27;pagehide&#x27;,pause);display();
 })();
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
-<script>(()=>{const frame=document.getElementById('codex-visualization');frame.srcdoc=frame.dataset.srcdoc;delete frame.dataset.srcdoc;})();</script>
+<script>(()=>{const frame=document.getElementById('codex-visualization');
+ const scenes={"angle":["각도 보존",{"latitude":70,"projection":"mercator"}],"area":["면적 보존",{"latitude":70,"projection":"equalarea"}]};
+ function start(){
+   const h=location.hash, preset=h.startsWith('#scene=1.')?h.slice(9):'';
+   const scene=Object.hasOwn(scenes,preset)?scenes[preset]:null;
+   const title=document.querySelector('.model-header h1');
+   title.textContent=title.title;
+   let body=frame.dataset.srcdoc;
+   if(scene){
+     title.textContent=scene[0]+' · '+title.title;
+     const code='('+function(values){
+       for(const [id,val] of Object.entries(values)){
+         const e=document.getElementById(id);e.value=val;
+         for(const t of ['input','change'])e.dispatchEvent(new Event(t,{bubbles:true}));
+       }
+     }.toString()+')('+JSON.stringify(scene[1])+')';
+     body=body.replace('</body>',()=>'<script>'+code+'<\/script></body>');
+   }else if(h){title.textContent='알 수 없는 장면 · 기본 조건으로 열었습니다';}
+   frame.srcdoc=body;
+ }
+ start();window.addEventListener('hashchange',start);
+})();</script>
 </body></html>
