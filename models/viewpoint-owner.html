@@ -170,5 +170,26 @@ if(typeof module!==&#x27;undefined&#x27;&amp;&amp;module.exports)module.exports=
 })();
 
 }&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
-<script>(()=>{const frame=document.getElementById('codex-visualization');frame.srcdoc=frame.dataset.srcdoc;delete frame.dataset.srcdoc;})();</script>
+<script>(()=>{const frame=document.getElementById('codex-visualization');
+ const scenes={"researcher":["연구자의 자리",{"turn":0}],"learner":["학습자의 자리",{"turn":1000}]};
+ function start(){
+   const h=location.hash, preset=h.startsWith('#scene=1.')?h.slice(9):'';
+   const scene=Object.hasOwn(scenes,preset)?scenes[preset]:null;
+   const title=document.querySelector('.model-header h1');
+   title.textContent=title.title;
+   let body=frame.dataset.srcdoc;
+   if(scene){
+     title.textContent=scene[0]+' · '+title.title;
+     const code='('+function(values){
+       for(const [id,val] of Object.entries(values)){
+         const e=document.getElementById(id);e.value=val;
+         for(const t of ['input','change'])e.dispatchEvent(new Event(t,{bubbles:true}));
+       }
+     }.toString()+')('+JSON.stringify(scene[1])+')';
+     body=body.replace('</body>',()=>'<script>'+code+'<\/script></body>');
+   }else if(h){title.textContent='알 수 없는 장면 · 기본 조건으로 열었습니다';}
+   frame.srcdoc=body;
+ }
+ start();window.addEventListener('hashchange',start);
+})();</script>
 </body></html>
